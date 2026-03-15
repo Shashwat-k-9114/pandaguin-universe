@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A tiny universe built by Gilosaur for Pandaguin — an interactive story." />
+  <title>The Pandaguin Universe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+<style>
+:root {
+  --midnight: #0B132B;
+  --deep:     #06091a;
+  --indigo:   #1C2541;
+  --cream:    #F4F1DE;
+  --coffee:   #6F4E37;
+  --coffeeli: #9B7355;
+  --pink:     #F7CAD0;
+  --gold:     #FFD166;
+  --green:    #3a7d44;
+  --body-tx:  rgba(244,241,222,.83);
+  --dim-tx:   rgba(244,241,222,.44);
+  --faint-tx: rgba(244,241,222,.18);
+  --ff-disp:  'Cormorant Garamond', Georgia, serif;
+  --ff-body:  'Lora', Georgia, serif;
+  --ff-mono:  'DM Mono', monospace;
+  --mw: 820px;
+  --px: clamp(22px,5vw,64px);
+  --py: clamp(80px,12vw,140px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--deep);color:var(--cream);font-family:var(--ff-body);font-size:clamp(16px,1.8vw,19px);line-height:1.8;overflow-x:hidden}
+::selection{background:rgba(255,209,102,.28);color:var(--cream)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:3px}
+
+/* ─── CINEMATIC INTRO ─── */
+#intro{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--deep);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;pointer-events:all;
+}
+.il{
+  font-family:var(--ff-mono);font-size:clamp(.72rem,1.4vw,.88rem);
+  color:var(--gold);letter-spacing:.08em;
+  opacity:0;transform:translateY(6px);
+  margin:3px 0;
+}
+.il.dim{color:var(--dim-tx)}
+#intro-welcome{
+  font-family:var(--ff-disp);font-size:clamp(1.7rem,5vw,3rem);
+  font-style:italic;color:var(--cream);opacity:0;
+  margin-top:2.5rem;letter-spacing:.02em;
+}
+.cursor{display:inline-block;width:2px;height:1em;background:var(--gold);margin-left:3px;vertical-align:middle;animation:blink 1s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ─── CANVASES ─── */
+#star-canvas,#confetti-canvas,#avika-canvas,#const-canvas{
+  position:fixed;inset:0;width:100%;height:100%;pointer-events:none;
+}
+#star-canvas{z-index:0}
+#const-canvas{z-index:100;display:none;opacity:0}
+#avika-canvas{z-index:150;display:none}
+#confetti-canvas{z-index:200;display:none}
+
+/* ─── LAYOUT ─── */
+#universe{position:relative;z-index:1}
+.chapter{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:var(--py) var(--px);
+  position:relative;overflow:hidden;
+}
+.inner{max-width:var(--mw);width:100%;text-align:center;position:relative;z-index:2}
+
+/* Glow blobs */
+.blob{position:absolute;border-radius:50%;pointer-events:none;z-index:1}
+.blob-gold{background:radial-gradient(circle,rgba(255,209,102,.06) 0%,transparent 70%)}
+.blob-pink{background:radial-gradient(circle,rgba(247,202,208,.07) 0%,transparent 70%)}
+.blob-grn {background:radial-gradient(circle,rgba(58,125,68,.055) 0%,transparent 70%)}
+
+/* ─── TYPOGRAPHY ─── */
+.chlabel{
+  font-family:var(--ff-mono);font-size:.67rem;letter-spacing:.38em;
+  text-transform:uppercase;color:var(--gold);opacity:0;
+  display:block;margin-bottom:1.4rem;
+}
+h1,h2{font-family:var(--ff-disp);font-weight:400;line-height:1.18;letter-spacing:-.01em}
+h1{font-size:clamp(2.8rem,7vw,5.5rem);color:var(--cream)}
+h2{font-size:clamp(1.9rem,5vw,3.4rem);color:var(--cream);margin-bottom:1.2rem}
+h3{font-family:var(--ff-disp);font-size:clamp(1.3rem,3vw,1.85rem);font-style:italic;font-weight:400;color:var(--gold);margin-bottom:.8rem}
+p{color:var(--body-tx);font-size:clamp(1rem,1.8vw,1.12rem);max-width:600px;margin:0 auto 1.1rem;line-height:1.85}
+em{font-style:italic;color:var(--gold)}
+strong{font-weight:700;color:var(--cream)}
+
+/* ─── DIVIDER ─── */
+.div{display:flex;align-items:center;justify-content:center;gap:10px;margin:2.2rem auto;max-width:180px;opacity:.35}
+.div::before,.div::after{content:'';flex:1;height:1px;background:var(--gold)}
+.divdot{width:4px;height:4px;border-radius:50%;background:var(--gold)}
+
+/* ─── HERO ─── */
+.eyebrow{font-family:var(--ff-mono);font-size:.67rem;letter-spacing:.4em;text-transform:uppercase;color:var(--dim-tx);display:block;margin-bottom:2rem;opacity:0}
+#ttext{min-height:1.3em;display:inline-block}
+.hero-sub{margin-top:1.5rem;font-size:clamp(1rem,2.2vw,1.3rem);color:var(--dim-tx);font-style:italic;opacity:0}
+.scroll-cue{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;opacity:0;animation:fcue 2.8s ease-in-out infinite}
+.scroll-cue span{font-family:var(--ff-mono);font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.scl{width:1px;height:36px;background:linear-gradient(to bottom,var(--gold),transparent)}
+@keyframes fcue{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+
+/* ─── CHARACTERS ─── */
+.chars{display:flex;justify-content:center;align-items:flex-end;gap:clamp(28px,8vw,90px);margin:2.8rem 0;opacity:0}
+.cfig{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}
+.csvg{width:clamp(78px,16vw,126px);height:auto;filter:drop-shadow(0 10px 28px rgba(255,209,102,.18));will-change:transform}
+#psvg{animation:pfloat 4s ease-in-out infinite}
+@keyframes pfloat{0%,100%{transform:translateY(0)rotate(0)}33%{transform:translateY(-5px)rotate(-.8deg)}66%{transform:translateY(-3px)rotate(.5deg)}}
+#gsvg{animation:gidle 3.6s ease-in-out infinite}
+@keyframes gidle{0%,100%{transform:translateY(0)rotate(0)}40%{transform:translateY(-4px)rotate(.6deg)}70%{transform:translateY(-2px)rotate(-.4deg)}}
+.el,.er{animation:blinkeye 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.er{animation-delay:.07s}
+@keyframes blinkeye{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(0.07)}}
+.cname{font-family:var(--ff-disp);font-size:.87rem;letter-spacing:.12em;color:var(--dim-tx);font-style:italic}
+
+/* ─── EASTER EGG ─── */
+.egg{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%)scale(0);
+  background:var(--indigo);border:1px solid rgba(255,209,102,.3);
+  border-radius:18px;padding:2.2rem 2.8rem;text-align:center;
+  z-index:300;max-width:320px;width:90%;
+  box-shadow:0 0 80px rgba(255,209,102,.14),0 20px 60px rgba(0,0,0,.6);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.egg.on{transform:translate(-50%,-50%)scale(1)}
+.egg p{font-family:var(--ff-disp);font-size:1.15rem;font-style:italic;color:var(--gold);margin:0;line-height:1.7;max-width:none}
+.eclose{margin-top:1.2rem;background:none;border:1px solid rgba(255,209,102,.22);color:var(--dim-tx);font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.1em;padding:6px 18px;border-radius:20px;cursor:pointer;transition:all .2s}
+.eclose:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ─── MEMORY STARS ─── */
+.mstars{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:2.2rem auto}
+.mstar{position:relative;width:52px;height:52px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;border:none;transition:transform .3s}
+.mstar:hover{transform:scale(1.18)}
+.saura{position:absolute;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,rgba(255,209,102,.22) 0%,transparent 70%);animation:aura 3s ease-in-out infinite}
+.mstar:nth-child(even) .saura{background:radial-gradient(circle,rgba(247,202,208,.22) 0%,transparent 70%);animation-delay:-1.2s}
+@keyframes aura{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.3);opacity:1}}
+.mstar svg{position:relative;z-index:1;width:26px;height:26px}
+
+/* Tooltip */
+.tip{position:fixed;background:var(--indigo);border:1px solid rgba(255,209,102,.2);border-radius:12px;padding:.9rem 1.2rem;max-width:240px;font-size:.84rem;color:var(--cream);z-index:50;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .22s,transform .22s;text-align:left;line-height:1.55;box-shadow:0 8px 32px rgba(0,0,0,.55)}
+.tip.on{opacity:1;transform:translateY(0)}
+.tip strong{display:block;font-family:var(--ff-disp);font-size:.95rem;color:var(--gold);margin-bottom:3px}
+
+/* ─── QUOTE BLOCK ─── */
+.qb{position:relative;padding:1.4rem 1.8rem;margin:2rem auto;max-width:560px}
+.qb::before{content:'"';position:absolute;top:-.4rem;left:.3rem;font-family:var(--ff-disp);font-size:5rem;color:var(--gold);opacity:.1;line-height:1;pointer-events:none}
+.qb p{font-style:italic;font-size:clamp(1.05rem,2.2vw,1.28rem);color:var(--cream);text-align:center;margin:0;max-width:none}
+
+/* ─── POEM CARD ─── */
+.poem-card{
+  max-width:500px;margin:2.4rem auto;
+  background:rgba(28,37,65,.5);
+  border:1px solid rgba(255,209,102,.12);
+  border-radius:16px;padding:clamp(1.8rem,4vw,2.8rem);
+  backdrop-filter:blur(8px);position:relative;overflow:hidden;
+}
+.poem-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,209,102,.4),transparent)}
+.ptag{font-family:var(--ff-mono);font-size:.67rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);opacity:.6;margin-bottom:1.4rem;display:block}
+.pbody{font-family:var(--ff-disp);font-style:italic;font-size:clamp(1.08rem,2.4vw,1.32rem);line-height:2;color:var(--cream);text-align:center}
+.pattr{font-family:var(--ff-mono);font-size:.7rem;color:var(--dim-tx);margin-top:1.2rem;letter-spacing:.1em}
+
+/* ─── TAGS ─── */
+.tgroup{margin:1.4rem 0}
+.tlabel{font-family:var(--ff-mono);font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--dim-tx);margin-bottom:.9rem;display:block}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.tag{font-family:var(--ff-disp);font-style:italic;font-size:clamp(.87rem,1.8vw,1.04rem);color:var(--cream);border:1px solid rgba(255,209,102,.22);padding:5px 18px;border-radius:30px;background:rgba(255,209,102,.04);transition:all .3s}
+.tag:hover{background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.5);transform:translateY(-2px)}
+.tag.p{border-color:rgba(247,202,208,.28);background:rgba(247,202,208,.04)}
+.tag.p:hover{background:rgba(247,202,208,.1);border-color:rgba(247,202,208,.55)}
+
+/* ─── SILENCE ─── */
+.silv{display:flex;justify-content:center;gap:7px;margin:2rem 0}
+.sd{width:7px;height:7px;border-radius:50%;background:var(--dim-tx);animation:silp 2.8s ease-in-out infinite}
+.sd:nth-child(2){animation-delay:.4s}.sd:nth-child(3){animation-delay:.8s}
+@keyframes silp{0%,100%{opacity:.12}50%{opacity:.55}}
+
+/* ─── SCAN TERMINAL ─── */
+.terminal{
+  max-width:420px;margin:2.4rem auto;
+  background:rgba(6,9,26,.85);border:1px solid rgba(255,209,102,.2);
+  border-radius:10px;padding:1.6rem 2rem;text-align:left;
+  font-family:var(--ff-mono);font-size:clamp(.76rem,1.4vw,.86rem);
+  line-height:2;color:var(--gold);position:relative;overflow:hidden;
+}
+.terminal::before{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,209,102,.04),transparent);animation:sweep 3s linear infinite;pointer-events:none}
+@keyframes sweep{0%{left:-60%}100%{left:160%}}
+.sl{opacity:0;transform:translateX(-6px)}
+.sl.ok{color:#6ee79a}.sl.dim{color:var(--dim-tx)}
+
+/* ─── MUSIC BTN ─── */
+#mbtn{
+  position:fixed;bottom:1.8rem;right:1.8rem;z-index:500;
+  background:rgba(28,37,65,.85);border:1px solid rgba(255,209,102,.2);
+  border-radius:50px;padding:8px 16px;display:flex;align-items:center;gap:7px;
+  cursor:pointer;font-family:var(--ff-mono);font-size:.7rem;color:var(--dim-tx);
+  letter-spacing:.08em;backdrop-filter:blur(8px);transition:all .3s;opacity:0;
+}
+#mbtn:hover{border-color:rgba(255,209,102,.5);color:var(--gold)}
+#mbtn.on{color:var(--gold);border-color:rgba(255,209,102,.4)}
+.mi{font-size:.9rem}
+
+/* ─── INVITE ─── */
+.invwrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin:2.5rem 0}
+.ibtn{font-family:var(--ff-disp);font-size:clamp(.97rem,1.9vw,1.1rem);font-style:italic;padding:13px 34px;border-radius:50px;border:none;cursor:pointer;min-width:230px;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+.ibtn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.15);opacity:0;transition:opacity .2s}
+.ibtn:hover{transform:translateY(-3px)scale(1.03)}.ibtn:hover::after{opacity:1}
+.ic{background:#9B7355;color:var(--cream)}.ic:hover{box-shadow:0 12px 28px rgba(111,78,55,.4)}
+.id{background:linear-gradient(135deg,#7a3b1e,#a05530);color:var(--cream)}.id:hover{box-shadow:0 12px 28px rgba(122,59,30,.4)}
+.ib{background:linear-gradient(135deg,var(--gold),var(--pink));color:var(--midnight)}.ib:hover{box-shadow:0 12px 28px rgba(255,209,102,.35)}
+#ireply{min-height:1.6em;font-style:italic;color:var(--gold);opacity:0;transition:opacity .6s;font-family:var(--ff-disp);font-size:clamp(1rem,2vw,1.14rem)}
+
+/* ─── LETTER ─── */
+.letter{max-width:580px;margin:0 auto;background:rgba(28,37,65,.55);border:1px solid rgba(255,209,102,.13);border-radius:22px;padding:clamp(2rem,5vw,3.5rem);backdrop-filter:blur(12px);position:relative;opacity:0}
+.letter::before{content:'';position:absolute;inset:-1px;border-radius:23px;background:linear-gradient(135deg,rgba(255,209,102,.11),transparent 50%,rgba(247,202,208,.07));pointer-events:none}
+.ltxt{font-family:var(--ff-disp);font-size:clamp(1.04rem,2.2vw,1.2rem);font-style:italic;line-height:2.1;color:var(--cream);text-align:left}
+.fbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:13px;margin-top:2.4rem}
+.fbtn{font-family:var(--ff-body);font-size:.97rem;padding:12px 28px;border-radius:50px;cursor:pointer;border:none;transition:all .35s cubic-bezier(.34,1.56,.64,1)}
+.fy{background:var(--gold);color:var(--midnight)}.fy:hover{transform:translateY(-3px)scale(1.04);box-shadow:0 10px 26px rgba(255,209,102,.35)}
+.ft{background:transparent;border:1px solid rgba(244,241,222,.2);color:var(--dim-tx)}.ft:hover{border-color:rgba(244,241,222,.5);color:var(--cream)}
+#fmsg{margin-top:1.8rem;opacity:0;transform:translateY(10px);transition:all .7s}
+#fmsg.on{opacity:1;transform:translateY(0)}
+#fmsg p{font-family:var(--ff-disp);font-size:1.2rem;font-style:italic;color:var(--gold)}
+
+/* ─── EPILOGUE ─── */
+.epilogue{text-align:center;padding:clamp(3rem,8vw,6rem) var(--px);opacity:0}
+.epline{font-family:var(--ff-disp);font-style:italic;font-size:clamp(1.05rem,2.3vw,1.35rem);color:var(--dim-tx);line-height:2.2}
+.epline em{color:var(--cream);opacity:.8}
+.epsig{margin-top:2.5rem;font-family:var(--ff-mono);font-size:.7rem;letter-spacing:.25em;color:var(--faint-tx)}
+.devstat{margin:2.5rem auto 0;max-width:280px;background:rgba(6,9,26,.6);border:1px solid rgba(255,209,102,.1);border-radius:10px;padding:1.2rem 1.6rem;font-family:var(--ff-mono);font-size:.7rem;color:var(--dim-tx);text-align:left;line-height:2}
+.devstat .ok{color:#6ee79a}.devstat .k{color:var(--gold);opacity:.7}
+
+/* ─── PERSONAL MOMENT (before Ch 10) ─── */
+.personal-moment{text-align:center;padding:1rem 0}
+.pm-line{
+  font-family:var(--ff-disp);font-style:italic;
+  font-size:clamp(1.4rem,3.5vw,2rem);
+  color:var(--cream);margin-bottom:1.6rem;
+  letter-spacing:.01em;
+}
+.pm-detail{
+  font-family:var(--ff-disp);font-style:italic;
+  font-size:clamp(1.05rem,2.2vw,1.3rem);
+  color:var(--dim-tx);line-height:2.4;
+}
+.pm-detail br{display:block;content:''}
+
+/* ─── DIAGNOSTICS SECTION ─── */
+.diag-terminal{margin:0 auto}
+/* Subtle gradient gives the ending a quiet closing-scene feel */
+#diagnostics{
+  background:linear-gradient(to bottom, transparent, rgba(6,9,26,.6));
+}
+
+/* ─── MOBILE READABILITY ─── */
+@media(max-width:600px){
+  /* poem line-height */
+  .pbody{line-height:2.3}
+  /* chapter label breathing room */
+  .chlabel{margin-bottom:1.8rem;letter-spacing:.28em}
+  /* paragraphs max-width on mobile */
+  p{max-width:94vw}
+  /* poem card padding */
+  .poem-card{padding:1.6rem 1.2rem}
+  /* personal moment */
+  .pm-line{font-size:clamp(1.25rem,6vw,1.7rem)}
+  .pm-detail{font-size:clamp(1rem,4.5vw,1.2rem)}
+}
+
+/* ─── ANIM STUBS ─── */
+.fu{opacity:0;transform:translateY(28px)}
+.fi{opacity:0}
+
+/* ─── FOOTER ─── */
+footer{text-align:center;padding:2.5rem 1.5rem 3rem;font-family:var(--ff-mono);font-size:.67rem;letter-spacing:.14em;color:var(--faint-tx);position:relative;z-index:1}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:600px){
+  .chars{gap:20px}
+  .letter{padding:1.8rem 1.4rem}
+  .fbtns{flex-direction:column;align-items:center}
+  .fbtn,.ibtn{width:100%;max-width:280px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- CINEMATIC INTRO -->
+<div id="intro" role="status" aria-live="polite" aria-label="Universe loading">
+  <div id="intro-lines">
+    <div class="il">a tiny universe is loading</div>
+    <div class="il dim">calibrating stars &nbsp;·&nbsp; preparing memories</div>
+    <div class="il dim">locating pandaguin<span class="cursor"></span></div>
+  </div>
+  <div id="intro-welcome">Welcome, Pandaguin.</div>
+</div>
+
+<!-- CANVASES -->
+<canvas id="star-canvas"    aria-hidden="true"></canvas>
+<canvas id="const-canvas"   aria-hidden="true"></canvas>
+<canvas id="avika-canvas"   aria-hidden="true"></canvas>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<!-- TOOLTIP -->
+<div class="tip" id="tip" role="tooltip" aria-live="polite"></div>
+
+<!-- EASTER EGG -->
+<div class="egg" id="egg" role="dialog" aria-modal="true" aria-label="Secret" aria-hidden="true">
+  <p>Secret discovered.<br>Avika detected.<br>Pandaguin confirmed. ✨</p>
+  <button class="eclose" id="eclose">close the portal</button>
+</div>
+
+<!-- MUSIC BTN -->
+<button id="mbtn" aria-label="Toggle ambient music" aria-pressed="false">
+  <span class="mi">♫</span>
+  <span id="mlabel">play something old ♫</span>
+</button>
+
+<!-- THE UNIVERSE -->
+<main id="universe">
+
+  <!-- CH 1 -->
+  <section class="chapter" id="hero" aria-label="Chapter 1: The Beginning">
+    <div class="blob blob-gold" style="width:600px;height:600px;top:20%;left:50%;transform:translate(-50%,-50%)" aria-hidden="true"></div>
+    <div class="inner">
+      <span class="eyebrow">a small universe</span>
+      <h1><span id="ttext" aria-label="The Pandaguin Universe"></span></h1>
+      <p class="hero-sub">built carefully, star by star, by <em>Gilosaur</em></p>
+      <div class="div fi" aria-hidden="true"><div class="divdot"></div></div>
+
+      <!-- Characters -->
+      <div class="chars" aria-label="Pandaguin and Gilosaur">
+
+        <!-- PANDAGUIN -->
+        <div class="cfig" id="pchar" tabindex="0" role="button" aria-label="Pandaguin — click for a secret">
+          <svg id="psvg" class="csvg" viewBox="0 0 120 148" fill="none" aria-hidden="true">
+            <ellipse cx="60" cy="90" rx="37" ry="47" fill="#14132a"/>
+            <ellipse cx="60" cy="98" rx="21" ry="29" fill="#F4F1DE" opacity=".88"/>
+            <circle cx="60" cy="44" r="31" fill="#EEEADA"/>
+            <circle cx="35" cy="19" r="13" fill="#14132a"/>
+            <circle cx="85" cy="19" r="13" fill="#14132a"/>
+            <ellipse cx="47" cy="42" rx="10" ry="11" fill="#14132a"/>
+            <ellipse cx="73" cy="42" rx="10" ry="11" fill="#14132a"/>
+            <ellipse class="el" cx="47" cy="43" rx="5.5" ry="5.5" fill="#F4F1DE"/>
+            <ellipse class="er" cx="73" cy="43" rx="5.5" ry="5.5" fill="#F4F1DE"/>
+            <circle cx="48" cy="43" r="3" fill="#0B132B"/>
+            <circle cx="74" cy="43" r="3" fill="#0B132B"/>
+            <circle cx="49.2" cy="41.8" r="1.2" fill="white"/>
+            <circle cx="75.2" cy="41.8" r="1.2" fill="white"/>
+            <path d="M55 54 L60 60 L65 54 Z" fill="#FFD166"/>
+            <ellipse cx="23" cy="94" rx="10" ry="22" fill="#14132a" transform="rotate(-14 23 94)"/>
+            <ellipse cx="97" cy="94" rx="10" ry="22" fill="#14132a" transform="rotate(14 97 94)"/>
+            <rect x="88" y="112" width="17" height="13" rx="3" fill="#6F4E37" opacity=".85"/>
+            <path d="M105 116 Q111 116 111 121 Q111 126 105 126" stroke="#6F4E37" stroke-width="2" fill="none" opacity=".85"/>
+            <path d="M92 111 Q93 107 92 103" stroke="rgba(244,241,222,.28)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <path d="M97 110 Q98 106 97 102" stroke="rgba(244,241,222,.2)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span class="cname">Pandaguin</span>
+        </div>
+
+        <!-- GILOSAUR -->
+        <div class="cfig" id="gchar" tabindex="0" role="button" aria-label="Gilosaur">
+          <svg id="gsvg" class="csvg" viewBox="0 0 120 164" fill="none" aria-hidden="true">
+            <path d="M72 144 Q92 150 102 138 Q110 127 96 120 Q85 116 75 124 Z" fill="#2d6a37" opacity=".85"/>
+            <ellipse cx="55" cy="108" rx="31" ry="41" fill="#3a7d44"/>
+            <path d="M19 120 Q3 104 6 80 Q10 58 26 63 Q38 67 36 86 Q33 104 27 112 Z" fill="#7a5a10"/>
+            <path d="M21 118 Q7 102 10 80 Q14 62 28 67 Q37 71 34 87 Q31 101 26 110 Z" fill="#9a7318" opacity=".6"/>
+            <ellipse cx="58" cy="54" rx="27" ry="25" fill="#3a7d44"/>
+            <path d="M44 31 L47 20 L51 31" fill="#256030"/>
+            <path d="M55 27 L58 15 L61 27" fill="#256030"/>
+            <path d="M66 30 L69 19 L73 30" fill="#256030"/>
+            <path d="M38 34 L32 21 L45 27 Z" fill="#7a5a10"/>
+            <path d="M74 34 L68 20 L81 27 Z" fill="#2d6a37"/>
+            <circle cx="50" cy="54" r="7" fill="#1a1a2e"/>
+            <circle cx="66" cy="54" r="7" fill="#1a1a2e"/>
+            <circle cx="51" cy="53" r="4" fill="#F4F1DE"/>
+            <circle cx="67" cy="53" r="4" fill="#F4F1DE"/>
+            <circle cx="52" cy="53" r="2.5" fill="#0B132B"/>
+            <circle cx="68" cy="53" r="2.5" fill="#0B132B"/>
+            <circle cx="52.5" cy="52" r="1" fill="white"/>
+            <circle cx="68.5" cy="52" r="1" fill="white"/>
+            <path d="M46 64 Q58 73 70 64" stroke="#1a1a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <rect x="66" y="113" width="19" height="25" rx="2" fill="#1C2541"/>
+            <rect x="68" y="115" width="15" height="21" rx="1" fill="#F7CAD0" opacity=".5"/>
+            <line x1="70" y1="120" x2="81" y2="120" stroke="#1C2541" stroke-width="1.4" opacity=".5"/>
+            <line x1="70" y1="124" x2="81" y2="124" stroke="#1C2541" stroke-width="1.4" opacity=".5"/>
+            <line x1="70" y1="128" x2="77" y2="128" stroke="#1C2541" stroke-width="1.4" opacity=".5"/>
+          </svg>
+          <span class="cname">Gilosaur</span>
+        </div>
+
+      </div>
+
+      <p class="fi" style="color:var(--dim-tx);font-size:.87rem;font-style:italic;margin-top:.4rem;">touch the stars to remember</p>
+      <div class="mstars fi" id="mstars" aria-label="Memory stars"></div>
+    </div>
+    <div class="scroll-cue" id="scrollcue" aria-hidden="true">
+      <span>begin</span><div class="scl"></div>
+    </div>
+  </section>
+
+  <!-- CH 2 -->
+  <section class="chapter" id="ch2" aria-label="Chapter 2: Orientation Day">
+    <div class="blob blob-pink" style="width:450px;height:450px;top:40%;right:-100px" aria-hidden="true"></div>
+    <div class="inner">
+      <span class="chlabel">Chapter II</span>
+      <h2 class="fu">Orientation Day</h2>
+      <div class="div fi" aria-hidden="true"><div class="divdot"></div></div>
+      <div class="qb fu"><p>There are days that look ordinary from the outside —<br>name tags, nervous smiles, new hallways.</p></div>
+      <p class="fu">It was the first day of college. Gilosaur saw Pandaguin for the first time in a crowd of strangers, each navigating the beginning of something.</p>
+      <p class="fu">The universe was already taking notes.</p>
+    </div>
+  </section>
+
+  <!-- CH 3 -->
+  <section class="chapter" id="ch3" aria-label="Chapter 3: The Canteen">
+    <div class="blob blob-gold" style="width:400px;height:400px;bottom:20%;left:-80px" aria-hidden="true"></div>
+    <div class="inner">
+      <span class="chlabel">Chapter III</span>
+      <h2 class="fu">The Canteen</h2>
+      <div class="div fi" aria-hidden="true"><div class="divdot"></div></div>
+      <p class="fu">The first words between them happened in a canteen — over something real.</p>
+      <div class="qb fu"><p>Gilosaur had news for <em>Shivam Bhaiya</em> —<br>also known as Machhar 🦟 — that a poem of mine<br>had been <strong>published in Australia</strong>.</p></div>
+      <p class="fu">Pandaguin was there. The news carried the scent of something worth noticing. Not the news itself — the person delivering it.</p>
+      <p class="fu" style="color:var(--dim-tx);font-style:italic;font-size:.95rem;">Some first conversations disguise themselves as errands.</p>
+    </div>
+  </section>
+
+  <!-- CH 4 -->
+  <section class="chapter" id="ch4" aria-label="Chapter 4: Seven Flames">
+    <div class="blob blob-pink" style="width:500px;height:500px;top:50%;left:50%;transform:translate(-50%,-50%)" aria-hidden="true"></div>
+    <div class="inner">
+      <span class="chlabel">Chapter IV</span>
+      <h2 class="fu">Seven Flames</h2>
+      <div class="div fi" aria-hidden="true"><div class="divdot"></div></div>
+      <p class="fu">Pandaguin first <em>noticed</em> Gilosaur not through a conversation — but through words on a page.</p>
+      <div class="poem-card fu">
+        <span class="ptag">a poem by gilosaur</span>
+        <div class="pbody">
+          Seven Flames<br><br>
+          Some words travel quietly<br>
+          until someone finally reads them.<br><br>
+          Seven small flames<br>
+          waiting in the dark.<br><br>
+          And one Pandaguin<br>
+          who noticed.
+        </div>
+        <div class="pattr">— Gilosaur</div>
+      </div>
+      <p class="fu" style="color:var(--dim-tx);font-style:italic;font-size:.94rem;">The poem had done its quiet work.</p>
+    </div>
+  </section>
+
+  <!-- CH 5 -->
+  <section class="chapter" id="ch5" aria-label="Chapter 5: Charles Dickens">
+    <div class="inner">
+      <span class="chlabel">Chapter V</span>
+      <h2 class="fu">Charles Dickens</h2>
+      <div class="div fi" aria-hidden="true"><div class="divdot"></div></div>
+      <div class="qb fu"><p>It was the best of beginnings.<br>It was the most unexpected of conversations.</p></div>
+      <p class="fu">Their first real exchange began with <em>Charles Dickens</em>. Two people discovering they both had things to say about the same old words.</p>
+      <p class="fu">Literature does that — opens doors between strangers and makes them briefly feel less alone in a particular way.</p>
+      <p class="fu" style="color:var(--dim-tx);font-style:italic;">Dickens would have approved.</p>
+    </div>
+  </section>
+
+  <!-- CH 6 -->
+  <section class="chapter" id="ch6" aria-label="Chapter 6: The Rare Friendship">
+    <div class="blob blob-gold" style="width:500px;height:500px;top:30%;right:-80px" aria-hidden="true"></div>
+    <div class="inner">
+      <span class="chlabel">Chapter VI</span>
+      <h2 class="fu">The Rare Friendship</h2>
+      <div class="div fi" aria-hidden="true"><div class="divdot"></div></div>
+      <p class="fu">Over time, names became a private language.</p>
+      <div class="tgroup fu">
+        <span class="tlabel">she called him</span>
+        <div class="tags" id="tg1"><span class="tag">Gilheri</span><span class="tag">Dinosaur</span><span class="tag">Gilosaur</span></div>
+      </div>
+      <div class="tgroup fu" style="margin-top:1.6rem">
+        <span class="tlabel">he called her</span>
+        <div class="tags" id="tg2"><span class="tag p">Panda</span><span class="tag p">Penguin</span><span class="tag p">Pandaguin</span></div>
+      </div>
+      <p class="fu" style="margin-top:2rem">Friendships with nicknames are their own kind of ecosystem — rare, specific to their two inhabitants, and quietly extraordinary.</p>
+    </div>
+  </section>
+
+  <!-- CH 7 -->
+  <section class="chapter" id="ch7" aria-label="Chapter 7: The Silence">
+    <div class="inner">
+      <span class="chlabel">Chapter VII</span>
+      <h2 class="fu">The Silence</h2>
+      <div class="div fi" aria-hidden="true"><div class="divdot"></div></div>
+      <div class="silv fu" aria-hidden="true"><div class="sd"></div><div class="sd"></div><div class="sd"></div></div>
+      <p class="fu">Recently, the messages became fewer. The pauses stretched longer.</p>
+      <div class="qb fu"><p>Silence between friends is its own kind of weather —<br>it can mean rest, or distance,<br>or something that hasn't been said yet.</p></div>
+      <p class="fu">Gilosaur noticed.<br>And decided to build something instead of wait.</p>
+      <!-- Added: softer transition paragraph -->
+      <p class="fu" style="color:var(--dim-tx);font-style:italic;font-size:.97rem;margin-top:.4rem;">Sometimes silence is distance.<br>Sometimes it is simply two people waiting for the right moment to speak again.</p>
+    </div>
+  </section>
+
+  <!-- CH 8: Fourth Wall -->
+  <section class="chapter" id="ch8" aria-label="Chapter 8: The Quest">
+    <div class="blob blob-grn" style="width:500px;height:500px;bottom:10%;left:-60px" aria-hidden="true"></div>
+    <div class="inner">
+      <span class="chlabel">Chapter VIII</span>
+      <h2 class="fu">The Quest</h2>
+      <div class="div fi" aria-hidden="true"><div class="divdot"></div></div>
+      <p class="fu" id="fw1">The universe noticed something.</p>
+      <p class="fu" id="fw2" style="color:var(--dim-tx);font-style:italic">This story only works if Pandaguin is actually reading it.</p>
+      <div class="terminal fu" id="terminal" aria-label="Universe scan">
+        <div class="sl" id="sl1">&gt; initialising pandaguin scan...</div>
+        <div class="sl" id="sl2">&gt; cross-referencing constellations...</div>
+        <div class="sl" id="sl3">&gt; checking coffee proximity...</div>
+        <div class="sl ok" id="sl4">&gt; pandaguin detected ✓</div>
+        <div class="sl ok" id="sl5">&gt; name confirmed: <strong style="color:#6ee79a">Avika</strong> ✓</div>
+        <div class="sl dim" id="sl6">&gt; universe resuming. stars back online.</div>
+      </div>
+      <p class="fu" style="margin-top:2rem;color:var(--gold);font-style:italic">The universe you are reading right now is that quest, completed.</p>
+    </div>
+  </section>
+
+  <!-- CH 9 -->
+  <section class="chapter" id="ch9" aria-label="Chapter 9: The Invitation">
+    <div class="inner">
+      <span class="chlabel">Chapter IX</span>
+      <h2 class="fu">The Invitation</h2>
+      <div class="div fi" aria-hidden="true"><div class="divdot"></div></div>
+      <p class="fu">The Gilosaur understands that Dal Makhni and Naan are <em>strong diplomatic tools</em> in most situations.</p>
+      <p class="fu">Also coffee. Coffee fixes most things.</p>
+      <p class="fu" style="color:var(--dim-tx);font-style:italic;font-size:.97rem;margin-top:1.4rem">The Gilosaur would like to make a very important diplomatic proposal.</p>
+      <div class="invwrap fu">
+        <button class="ibtn ic" onclick="inv('coffee')" aria-label="Coffee">☕ Coffee</button>
+        <button class="ibtn id" onclick="inv('dal')"    aria-label="Dal Makhni and Naan">🍛 Dal Makhni + Naan</button>
+        <button class="ibtn ib" onclick="inv('both')"   aria-label="Both">✨ Both (strongly recommended)</button>
+      </div>
+      <p id="ireply" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- PERSONAL MOMENT — inserted before Ch 10, echoes Pandaguin's character -->
+  <section class="chapter" id="ch-personal" aria-label="A Personal Moment" style="min-height:60vh">
+    <div class="blob blob-pink" style="width:440px;height:440px;top:50%;left:50%;transform:translate(-50%,-50%)" aria-hidden="true"></div>
+    <div class="inner">
+      <div class="personal-moment">
+        <p class="pm-line fu">Pandaguins are rare creatures.</p>
+        <p class="pm-detail fu">They like coffee.<br>Old songs.<br>And occasionally<br>they notice poems.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 10 -->
+  <section class="chapter" id="ch10" aria-label="Chapter 10: The Door">
+    <div class="blob blob-gold" style="width:700px;height:700px;top:50%;left:50%;transform:translate(-50%,-50%)" aria-hidden="true"></div>
+    <div class="inner">
+      <span class="chlabel">Chapter X</span>
+      <h2 class="fu">The Door</h2>
+      <div class="div fi" aria-hidden="true"><div class="divdot"></div></div>
+      <div class="letter" id="letter">
+        <div class="ltxt">
+          Dear Pandaguin,<br><br>
+          If I said something wrong,<br>
+          or hurt you without realizing,<br><br>
+          I'm sorry.<br><br>
+          Sometimes even Gilosaur<br>
+          does not debug himself properly.<br><br>
+          Friendships like ours are rare.<br><br>
+          And losing one would be<br>
+          a terrible bug in the universe.<br><br>
+          If Pandaguin ever feels like talking again…<br><br>
+          The Gilosaur will be here.
+        </div>
+        <div class="fbtns">
+          <button class="fbtn fy" id="fyes"  onclick="forgive()"  aria-label="Forgive the Gilosaur">Forgive the Gilosaur</button>
+          <button class="fbtn ft" id="fthink" onclick="think()"   aria-label="Still thinking">Still thinking…</button>
+        </div>
+        <div id="fmsg" aria-live="polite">
+          <p id="fmsgp">🌟 The universe just got a little brighter. 🌟</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EPILOGUE -->
+  <section aria-label="Epilogue">
+    <div class="epilogue" id="ep">
+      <div class="epline">
+        The universe remains open.<br><br>
+        <em>For coffee.</em><br>
+        <em>For dal makhni.</em><br>
+        <em>For conversations.</em>
+      </div>
+      <div class="epsig">— Gilosaur</div>
+      <div class="devstat">
+        <div><span class="k">friendship_status</span>&nbsp;&nbsp;<span class="ok">active</span></div>
+        <div><span class="k">bug_status&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;<span class="ok">resolved</span></div>
+        <div><span class="k">universe_status&nbsp;</span>&nbsp;&nbsp;<span class="ok">stable</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIVERSE DIAGNOSTICS — Pixar-style quiet callback, echoes the intro terminal -->
+  <section id="diagnostics" aria-label="Universe Diagnostics" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:var(--py) var(--px);position:relative;overflow:hidden;">
+    <!-- Lone star canvas — symbolises Pandaguin -->
+    <canvas id="lone-star-canvas" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></canvas>
+    <div class="inner" style="position:relative;z-index:2;">
+      <span class="diag-title" aria-hidden="true"></span>
+      <div class="terminal diag-terminal" id="diag-terminal" aria-label="Universe final diagnostics" style="opacity:0;max-width:400px;">
+        <div class="sl" id="dl1">&gt; universe diagnostic running</div>
+        <div class="sl" id="dl2">&gt; checking constellations...</div>
+        <div class="sl" id="dl3">&gt; checking friendship status...</div>
+        <div class="sl ok" id="dl4">&gt; pandaguin presence detected ✓</div>
+        <div class="sl ok" id="dl5">&gt; universe stable ✓</div>
+        <div class="sl" id="dl6" style="color:var(--cream)">&gt; good night, pandaguin</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<footer>made with care, somewhere between stars &nbsp;✦&nbsp; gilosaur for pandaguin</footer>
+
+<script>
+/* ════ GSAP SETUP ════ */
+gsap.registerPlugin(ScrollTrigger, TextPlugin);
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const RMO = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ════ MEMORY DATA — declared early so boot() can access it ════ */
+var MEMS = [
+  {t:'First Glimpse',    x:'Orientation day. A crowd of strangers. The universe made a mental note.'},
+  {t:'Coffee',           x:'The Pandaguin likes coffee. Some friendships are most honest over a warm cup.'},
+  {t:'Dal Makhni & Naan',x:'Dal Makhni and Naan are strong diplomatic tools. Gilosaur has noted this carefully.'},
+  {t:'Seven Flames',     x:'A poem quietly waited in the dark. Then Pandaguin read it. That mattered.'},
+  {t:'Charles Dickens',  x:'It began with Dickens. Some conversations choose their own beginning.'},
+  {t:'Old Songs',        x:"Pandaguin's playlist knows things. Old songs that have already figured everything out."},
+];
+
+/* ════ 1. STARFIELD ════ */
+(()=>{
+  const c = $('#star-canvas'), ctx = c.getContext('2d');
+  let W,H,S=[];
+  const resize=()=>{ W=c.width=window.innerWidth; H=c.height=window.innerHeight; };
+  const make=()=>{ S=Array.from({length:220},(_,i)=>({ x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.6+.2, ph:Math.random()*Math.PI*2, sp:Math.random()*.006+.001, dr:(Math.random()-.5)*.12, col:i%7===0?'247,202,208':'255,209,102' })); };
+  const draw=t=>{ ctx.clearRect(0,0,W,H); const n=t*.001; for(const s of S){ const p=.25+Math.abs(Math.sin(n*s.sp*60+s.ph))*.75; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=`rgba(${s.col},${p*.55})`; ctx.fill(); s.x+=s.dr; if(s.x<-2)s.x=W+2; if(s.x>W+2)s.x=-2; } requestAnimationFrame(draw); };
+  resize(); make(); requestAnimationFrame(draw);
+  window.addEventListener('resize',()=>{resize();make();});
+})();
+
+/* ════ 2. CINEMATIC INTRO ════ */
+(()=>{
+  if(RMO){ $('#intro').style.display='none'; boot(); return; }
+  const lines=$$('.il'), welcome=$('#intro-welcome'), overlay=$('#intro');
+  const tl=gsap.timeline({onComplete:boot});
+  lines.forEach((l,i)=>{ tl.to(l,{opacity:1,y:0,duration:.55,ease:'power2.out'},i>0?`+=${.55}`:undefined); });
+  tl.to({},{duration:1.1});
+  tl.to(lines,{opacity:0,y:-8,duration:.4,stagger:.08,ease:'power2.in'})
+    .to(welcome,{opacity:1,duration:1.1,ease:'power3.out'})
+    .to({},{duration:1.4})
+    .to(overlay,{opacity:0,duration:1.2,ease:'power2.inOut',onComplete:()=>overlay.style.display='none'});
+})();
+
+/* ════ 3. BOOT ════ */
+function boot(){
+  gsap.to('#ttext',{duration:1.8,text:{value:'The Pandaguin Universe',delimiter:''},ease:'none',delay:.3});
+  const tl=gsap.timeline({delay:.5});
+  tl.to('.eyebrow',{opacity:1,duration:.7})
+    .to('.hero-sub',{opacity:1,duration:.8},'-=.2')
+    .to('.chars',{opacity:1,y:0,duration:1,ease:'power3.out'},'-=.3')
+    .to('#hero .fi',{opacity:1,duration:.7,stagger:.12},'-=.4')
+    .to('#scrollcue',{opacity:.5,duration:.8},'-=.2');
+  gsap.to('#mbtn',{opacity:1,duration:1,delay:3.5});
+  buildStars(); initScroll(); initTerminal(); initConstScene(); initDiagnostics();
+  /* Run the notice animation after the hero timeline settles */
+  gsap.delayedCall(2.2, pandaguinNotice);
+}
+
+/* ════ 3b. PANDAGUIN NOTICE ANIMATION ════
+   Runs once on load — Pandaguin notices someone entering the universe.
+   Also nudges the coffee steam for a beat.
+════ */
+function pandaguinNotice(){
+  if(RMO) return;
+
+  /* Character tilt-and-lift sequence on #psvg */
+  gsap.timeline()
+    .to('#psvg', { rotate:4,  y:-4, duration:0.4,  ease:'power2.out' })
+    .to('#psvg', { rotate:-2, y:-2, duration:0.35, ease:'power2.inOut' })
+    .to('#psvg', { rotate:0,  y:0,  duration:0.55, ease:'elastic.out(1, 0.5)' });
+
+  /* Coffee steam — subtle one-time float, not a loop */
+  gsap.to('#psvg path[stroke="rgba(244,241,222,.28)"], #psvg path[stroke="rgba(244,241,222,.2)"]', {
+    y: -2,
+    duration: 0.6,
+    repeat: 1,
+    yoyo: true,
+    ease: 'power1.inOut',
+    delay: 0.15,
+  });
+}
+
+/* ════ 4. MEMORY STARS ════ */
+function buildStars(){
+  const cont=$('#mstars'), tip=$('#tip'); let active=null;
+  MEMS.forEach((m,i)=>{
+    const b=document.createElement('button');
+    b.className='mstar'; b.setAttribute('aria-label',`Memory: ${m.t}`);
+    b.innerHTML=`<div class="saura" style="animation-delay:${i*.55}s"></div><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L14.9 8.5L22 9.3L17 14.1L18.2 21L12 17.8L5.8 21L7 14.1L2 9.3L9.1 8.5L12 2Z" fill="${i%2===0?'#FFD166':'#F7CAD0'}"/></svg>`;
+    const show=()=>{ tip.innerHTML=`<strong>${m.t}</strong>${m.x}`; const r=b.getBoundingClientRect(),tW=240; let l=r.left+r.width/2-tW/2,top=r.top-90+window.scrollY; if(l<12)l=12; if(l+tW>window.innerWidth-12)l=window.innerWidth-tW-12; if(top-window.scrollY<10)top=r.bottom+12+window.scrollY; tip.style.cssText=`top:${top}px;left:${l}px`; tip.classList.add('on'); active=b; };
+    const hide=()=>{ tip.classList.remove('on'); active=null; };
+    b.addEventListener('click',()=>active===b?hide():show());
+    b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();active===b?hide():show();} });
+    cont.appendChild(b);
+  });
+  document.addEventListener('click',e=>{ if(active&&!active.contains(e.target)){$('#tip').classList.remove('on');active=null;} });
+}
+
+/* ════ 5. SCROLL ANIMATIONS ════ */
+function initScroll(){
+  $$('.chlabel').forEach(el=>gsap.fromTo(el,{opacity:0,letterSpacing:'.7em'},{scrollTrigger:{trigger:el,start:'top 87%',toggleActions:'play none none none'},opacity:.75,letterSpacing:'.38em',duration:1,ease:'power2.out'}));
+  $$('.fu').forEach(el=>gsap.to(el,{scrollTrigger:{trigger:el,start:'top 88%',toggleActions:'play none none none'},opacity:1,y:0,duration:.85,ease:'power3.out'}));
+  $$('.fi').forEach(el=>gsap.to(el,{scrollTrigger:{trigger:el,start:'top 91%',toggleActions:'play none none none'},opacity:1,duration:.7,ease:'power2.out'}));
+  ['#tg1','#tg2'].forEach(s=>{ const g=$(s); if(!g)return; gsap.set(g.children,{opacity:0,y:14,scale:.88}); gsap.to(g.children,{scrollTrigger:{trigger:g,start:'top 87%',toggleActions:'play none none none'},opacity:1,y:0,scale:1,duration:.5,stagger:.12,ease:'back.out(1.7)'}); });
+  gsap.from('.sd',{scrollTrigger:{trigger:'.silv',start:'top 87%',toggleActions:'play none none none'},scale:0,opacity:0,duration:.45,stagger:.2,ease:'back.out(2)'});
+  ScrollTrigger.create({trigger:'#letter',start:'top 80%',once:true,onEnter:()=>gsap.to('#letter',{opacity:1,y:0,duration:1.3,ease:'power3.out'})});
+  ScrollTrigger.create({trigger:'#ep',start:'top 85%',once:true,onEnter:()=>{
+    gsap.to('#ep',{opacity:1,y:0,duration:1.2,ease:'power3.out'});
+    gsap.from('#ep .epline',{opacity:0,y:18,duration:.7,delay:.3});
+    gsap.from('.devstat',{opacity:0,y:12,duration:.7,delay:.9});
+  }});
+}
+
+/* ════ 6. TERMINAL SCAN ════ */
+function initTerminal(){
+  ScrollTrigger.create({trigger:'#terminal',start:'top 80%',once:true,onEnter:()=>{
+    /* scope to #terminal only — prevents grabbing #diag-terminal lines */
+    const sls=$$('#terminal .sl'); const tl=gsap.timeline({delay:.4});
+    sls.forEach((l,i)=>tl.to(l,{opacity:1,x:0,duration:.4,ease:'power2.out'},i>0?`+=${.52}`:undefined));
+  }});
+}
+
+/* ════ 7. CONSTELLATION MEMORY SCENE ════ */
+function initConstScene(){
+  const canvas=$('#const-canvas'), ctx=canvas.getContext('2d');
+  let triggered=false, animRun=false, raf=null;
+  const resize=()=>{ canvas.width=window.innerWidth; canvas.height=window.innerHeight; };
+  resize(); window.addEventListener('resize',resize);
+  const MPTS=[{l:'Orientation Day',x:.25,y:.35},{l:'The Canteen',x:.45,y:.55},{l:'Seven Flames',x:.65,y:.30},{l:'Charles Dickens',x:.75,y:.65}];
+
+  ScrollTrigger.create({trigger:'#ch4',start:'top 30%',end:'bottom 30%',
+    onEnter:()=>{ if(!triggered){triggered=true;runScene();} },
+    onLeave:()=>fadeOut()
+  });
+
+  function runScene(){
+    canvas.style.display='block'; animRun=true;
+    const W=canvas.width,H=canvas.height;
+    const pts=MPTS.map((m,i)=>({...m,px:m.x*W,py:m.y*H,ra:i*.25,a:0,la:0}));
+    let st=null;
+    const D=5000;
+    const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+    function frame(ts){
+      if(!animRun)return;
+      if(!st)st=ts;
+      const pct=Math.min((ts-st)/D,1);
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle=`rgba(6,9,26,${Math.min(pct*3,.48)})`; ctx.fillRect(0,0,W,H);
+      const t=ease(pct);
+      for(let i=0;i<pts.length-1;i++){
+        const a=pts[i],b=pts[i+1];
+        const lp=Math.max(0,Math.min((pct-b.ra)*4,1));
+        if(lp>0){ ctx.beginPath(); ctx.moveTo(a.px,a.py); ctx.lineTo(a.px+(b.px-a.px)*lp,a.py+(b.py-a.py)*lp); ctx.strokeStyle=`rgba(255,209,102,${lp*.32})`; ctx.lineWidth=.9; ctx.stroke(); }
+      }
+      for(const s of pts){
+        s.a=Math.max(0,Math.min((pct-s.ra)*5,1));
+        if(s.a<=0)continue;
+        const g=ctx.createRadialGradient(s.px,s.py,0,s.px,s.py,24);
+        g.addColorStop(0,`rgba(255,209,102,${s.a*.48})`); g.addColorStop(1,'rgba(255,209,102,0)');
+        ctx.beginPath(); ctx.arc(s.px,s.py,24,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+        ctx.beginPath(); ctx.arc(s.px,s.py,3.5,0,Math.PI*2); ctx.fillStyle=`rgba(255,220,140,${s.a})`; ctx.fill();
+        s.la=Math.max(0,Math.min((pct-s.ra-.05)*6,1));
+        if(s.la>0){ ctx.font=`300 13px 'Cormorant Garamond',serif`; ctx.fillStyle=`rgba(244,241,222,${s.la*.82})`; ctx.textAlign='center'; ctx.fillText(s.l,s.px,s.py-16); }
+      }
+      if(pct<1){ raf=requestAnimationFrame(frame); } else { setTimeout(fadeOut,2000); }
+    }
+    raf=requestAnimationFrame(frame);
+  }
+
+  function fadeOut(){
+    animRun=false; if(raf)cancelAnimationFrame(raf);
+    const W=canvas.width,H=canvas.height; let a=1;
+    (function fade(){ a-=.03; if(a>0){ ctx.clearRect(0,0,W,H); ctx.globalAlpha=a; requestAnimationFrame(fade); } else{ ctx.globalAlpha=1; ctx.clearRect(0,0,W,H); canvas.style.display='none'; } })();
+  }
+}
+
+/* ════ 8. EASTER EGG ════ */
+(()=>{
+  const pc=$('#pchar'),egg=$('#egg'),cl=$('#eclose');
+  const open=()=>{ egg.classList.add('on'); egg.setAttribute('aria-hidden','false'); cl.focus(); gsap.to('#psvg',{scale:1.18,rotate:4,duration:.18,onComplete:()=>gsap.to('#psvg',{scale:1,rotate:0,duration:.5,ease:'elastic.out(1,.5)'})}); };
+  const close=()=>{ egg.classList.remove('on'); egg.setAttribute('aria-hidden','true'); };
+  pc.addEventListener('click',open);
+  pc.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();open();} });
+  cl.addEventListener('click',close);
+  egg.addEventListener('keydown',e=>{ if(e.key==='Escape')close(); });
+})();
+
+/* ════ 9. INVITATION ════ */
+const IMSGS={coffee:'Excellent choice. Gilosaur will bring the good coffee. ☕',dal:'Dal Makhni and Naan confirmed. Diplomacy in progress. 🍛',both:'Both. Of course both. The universe approves strongly. ✨'};
+function inv(t){
+  const el=$('#ireply'); el.textContent=IMSGS[t]; el.style.opacity='1';
+  gsap.from(el,{y:10,duration:.5,ease:'power3.out'});
+  $$('.ibtn').forEach(b=>gsap.to(b,{scale:.94,duration:.12,yoyo:true,repeat:1,ease:'power1.inOut'}));
+}
+
+/* ════ 10. FORGIVENESS + AVIKA CONSTELLATION ════ */
+function forgive(){
+  $('#fmsg').classList.add('on');
+  gsap.to('#fyes',{scale:1.06,duration:.18,yoyo:true,repeat:1});
+  confetti();
+  setTimeout(avikaConstellation,1400);
+  setTimeout(()=>{
+    const p=$('#fmsgp');
+    p.innerHTML=`<span style="font-size:1.04rem;line-height:1.95;color:var(--cream);display:block">Some people become<br>entire constellations<br>in someone else's universe.</span>`;
+    gsap.from(p,{opacity:0,y:10,duration:.8});
+  },5200);
+}
+function think(){
+  const b=$('#fthink'); b.textContent='Take your time. Gilosaur will be here.';
+  gsap.from(b,{opacity:0,y:6,duration:.4});
+}
+
+/* ════ 11. AVIKA CONSTELLATION ════ */
+function avikaConstellation(){
+  const canvas=$('#avika-canvas'); canvas.style.display='block';
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const CX=W/2,CY=H/2;
+  const letters={
+    A:[[-30,40],[-15,-20],[0,40],[15,-20],[30,40],[-18,15],[18,15]],
+    V:[[-28,-40],[-8,10],[0,40],[8,10],[28,-40]],
+    I:[[0,-40],[0,0],[0,40]],
+    K:[[-20,-40],[-20,0],[-20,40],[12,-40],[-20,0],[12,40]],
+    A2:[[-30,40],[-15,-20],[0,40],[15,-20],[30,40],[-18,15],[18,15]],
+  };
+  const offs=[-145,-72,0,55,120];
+  const keys=Object.values(letters);
+  let tgts=[];
+  keys.forEach((pts,li)=>pts.forEach(([x,y])=>tgts.push({tx:CX+offs[li]+x*.78,ty:CY+y*.78})));
+  const parts=tgts.map(t=>({x:Math.random()*W,y:Math.random()*H,tx:t.tx,ty:t.ty,r:Math.random()*2+1.4,a:0}));
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  let st=null; const GATHER=1800,HOLD=2200,FADE=900,TOTAL=GATHER+HOLD+FADE;
+  function frame(ts){
+    if(!st)st=ts; const el=ts-st,pct=Math.min(el/GATHER,1),t=ease(pct);
+    let ga=1; if(el>GATHER+HOLD)ga=1-(el-GATHER-HOLD)/FADE;
+    ctx.clearRect(0,0,W,H);
+    for(const p of parts){
+      p.a=Math.min(pct*1.5,1)*ga; const cx=p.x+(p.tx-p.x)*t,cy=p.y+(p.ty-p.y)*t;
+      if(p.a<=0)continue;
+      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,p.r*4.5);
+      g.addColorStop(0,`rgba(255,209,102,${p.a*.65})`); g.addColorStop(1,'rgba(255,209,102,0)');
+      ctx.beginPath(); ctx.arc(cx,cy,p.r*4.5,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx,cy,p.r,0,Math.PI*2); ctx.fillStyle=`rgba(255,220,130,${p.a})`; ctx.fill();
+    }
+    if(pct>.6){
+      const lp=(pct-.6)/.4*ga; ctx.strokeStyle=`rgba(255,209,102,${lp*.16})`; ctx.lineWidth=.8;
+      for(let i=0;i<parts.length;i++) for(let j=i+1;j<parts.length;j++){
+        const ax=parts[i].x+(parts[i].tx-parts[i].x)*t,ay=parts[i].y+(parts[i].ty-parts[i].y)*t;
+        const bx=parts[j].x+(parts[j].tx-parts[j].x)*t,by=parts[j].y+(parts[j].ty-parts[j].y)*t;
+        if(Math.hypot(ax-bx,ay-by)<85){ ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke(); }
+      }
+    }
+    if(el<TOTAL) requestAnimationFrame(frame);
+    else{ ctx.clearRect(0,0,W,H); canvas.style.display='none'; }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ════ 12. CONFETTI ════ */
+function confetti(){
+  const c=$('#confetti-canvas'); c.style.display='block';
+  c.width=window.innerWidth; c.height=window.innerHeight;
+  const ctx=c.getContext('2d');
+  const COLS=['#FFD166','#F7CAD0','#F4F1DE','#9B7355','#3a7d44','#6ee79a'];
+  const P=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20,w:Math.random()*9+4,h:Math.random()*5+2.5,col:COLS[~~(Math.random()*COLS.length)],vx:(Math.random()-.5)*3.2,vy:Math.random()*3+1.8,an:Math.random()*Math.PI*2,sp:(Math.random()-.5)*.16,a:1}));
+  (function draw(){ ctx.clearRect(0,0,c.width,c.height); let any=false; for(const p of P){ p.x+=p.vx;p.y+=p.vy;p.an+=p.sp;p.a-=.007; if(p.a>0)any=true; ctx.save();ctx.globalAlpha=Math.max(0,p.a);ctx.translate(p.x,p.y);ctx.rotate(p.an);ctx.fillStyle=p.col;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore(); } if(any)requestAnimationFrame(draw); else{ctx.clearRect(0,0,c.width,c.height);c.style.display='none';} })();
+}
+
+/* ════ 13. MUSIC — "I'm Sorry" melody (Web Audio, no file needed) ════
+   Melody: a gentle, recognisable "I'm Sorry" phrase in C major,
+   looping softly with a warm pad underneath.
+════ */
+(()=>{
+  const btn=$('#mbtn'), label=$('#mlabel');
+  let actx=null, mg=null, playing=false, loopId=null, loopStart=0;
+
+  // "I'm Sorry" — simple 8-note motif, C major, slow & tender
+  // Notes: C4 E4 G4 A4 G4 E4 D4 C4  (solfège: do mi sol la sol mi re do)
+  // Frequencies in Hz
+  const NOTE = {
+    C4:261.63, D4:293.66, E4:329.63, F4:349.23,
+    G4:392.00, A4:440.00, B4:493.88, C5:523.25,
+    G3:196.00, A3:220.00, E3:164.81, F3:174.61
+  };
+
+  // Melody: [freq, duration_beats, volume_scale]
+  const MELODY = [
+    [NOTE.E4, 1.5, 1.0],   // "I'm"
+    [NOTE.G4, 1.0, 0.85],  // "sor-"
+    [NOTE.A4, 2.0, 0.9],   // "-ry"
+    [NOTE.G4, 1.0, 0.7],   // (breath)
+    [NOTE.E4, 1.5, 0.85],  // "for"
+    [NOTE.D4, 1.0, 0.8],   // "ev-"
+    [NOTE.C4, 2.5, 1.0],   // "-ery"
+    [null,    1.0, 0],      // rest
+    [NOTE.D4, 1.0, 0.75],  // "thing"
+    [NOTE.E4, 1.5, 0.85],  // "I"
+    [NOTE.G4, 1.0, 0.8],   // "did"
+    [NOTE.F4, 2.0, 0.9],   // "wrong"
+    [NOTE.E4, 1.5, 0.85],  // (hold)
+    [NOTE.D4, 1.0, 0.75],
+    [NOTE.C4, 3.0, 1.0],   // (resolve)
+    [null,    2.0, 0],      // rest
+  ];
+
+  const BPM = 52; // slow, tender
+  const BEAT = 60 / BPM;
+
+  function build(){
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Master gain (fades in/out)
+    mg = actx.createGain();
+    mg.gain.setValueAtTime(0, actx.currentTime);
+    mg.connect(actx.destination);
+
+    // Reverb via convolver (simple impulse)
+    const rev = actx.createConvolver();
+    const revBuf = actx.createBuffer(2, actx.sampleRate * 2.5, actx.sampleRate);
+    for(let ch=0;ch<2;ch++){
+      const d=revBuf.getChannelData(ch);
+      for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.8);
+    }
+    rev.buffer = revBuf;
+    const revGain = actx.createGain(); revGain.gain.value = 0.28;
+    rev.connect(revGain); revGain.connect(mg);
+
+    // Warm low pad (Cmaj chord)
+    const padFreqs = [NOTE.C4/2, NOTE.E4/2, NOTE.G4/2];
+    padFreqs.forEach(f=>{
+      const o=actx.createOscillator(), g=actx.createGain(), lp=actx.createBiquadFilter();
+      o.type='triangle'; o.frequency.value=f;
+      lp.type='lowpass'; lp.frequency.value=380;
+      g.gain.value=0.028;
+      o.connect(lp); lp.connect(g); g.connect(mg); g.connect(rev);
+      o.start();
+    });
+
+    scheduleMelody();
+  }
+
+  function playNote(freq, startTime, duration, vol){
+    if(!freq) return; // rest
+    const osc  = actx.createOscillator();
+    const gain = actx.createGain();
+    const filt = actx.createBiquadFilter();
+
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+
+    // Slight detune for warmth
+    osc.detune.value = (Math.random()-0.5)*4;
+
+    filt.type = 'lowpass';
+    filt.frequency.value = 1200;
+
+    const atk = 0.06, rel = 0.35;
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(vol * 0.18, startTime + atk);
+    gain.gain.setValueAtTime(vol * 0.18, startTime + duration - rel);
+    gain.gain.linearRampToValueAtTime(0, startTime + duration);
+
+    osc.connect(filt); filt.connect(gain); gain.connect(mg);
+
+    // Also send to reverb
+    const rGain = actx.createGain(); rGain.gain.value=0.18;
+    gain.connect(rGain);
+    rGain.connect(actx.destination); // bypasses mg intentionally for wet signal
+
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  function scheduleMelody(){
+    if(!playing) return;
+    let t = actx.currentTime + 0.1;
+    for(const [freq, beats, vol] of MELODY){
+      playNote(freq, t, beats * BEAT * 0.92, vol);
+      t += beats * BEAT;
+    }
+    // Loop: schedule next cycle just before this one ends
+    const totalDur = MELODY.reduce((s,[,b])=>s+b*BEAT,0);
+    loopId = setTimeout(scheduleMelody, (totalDur - 0.5) * 1000);
+  }
+
+  btn.addEventListener('click', ()=>{
+    if(!actx) build();
+    playing = !playing;
+    if(playing){
+      if(actx.state==='suspended') actx.resume();
+      mg.gain.linearRampToValueAtTime(1, actx.currentTime + 1.8);
+      btn.classList.add('on');
+      btn.setAttribute('aria-pressed','true');
+      label.textContent = 'pause ♫';
+      scheduleMelody();
+    } else {
+      clearTimeout(loopId);
+      mg.gain.linearRampToValueAtTime(0, actx.currentTime + 1.5);
+      btn.classList.remove('on');
+      btn.setAttribute('aria-pressed','false');
+      label.textContent = 'play something old ♫';
+    }
+  });
+})();
+/* ════ 14. UNIVERSE DIAGNOSTICS — Pixar-style quiet callback ════ */
+function initDiagnostics(){
+  const section    = $('#diagnostics');
+  const terminal   = $('#diag-terminal');
+  const loneCanvas = $('#lone-star-canvas');
+  if(!section || !terminal) return;
+  let triggered = false;
+
+  /* ── Lone star — slow blink, soft glow, symbolises Pandaguin ── */
+  function startLoneStar(){
+    loneCanvas.width  = section.offsetWidth  || window.innerWidth;
+    loneCanvas.height = section.offsetHeight || window.innerHeight;
+    const ctx = loneCanvas.getContext('2d');
+    window.addEventListener('resize', ()=>{
+      loneCanvas.width  = section.offsetWidth;
+      loneCanvas.height = section.offsetHeight;
+    });
+    const sx = loneCanvas.width * 0.72, sy = loneCanvas.height * 0.26;
+    let phase = 0;
+    (function draw(){
+      ctx.clearRect(0, 0, loneCanvas.width, loneCanvas.height);
+      phase += 0.012;
+      const b = 0.35 + Math.sin(phase) * 0.35;
+      const grd = ctx.createRadialGradient(sx,sy,0,sx,sy,28);
+      grd.addColorStop(0, `rgba(255,209,102,${b*.45})`);
+      grd.addColorStop(1, 'rgba(255,209,102,0)');
+      ctx.beginPath(); ctx.arc(sx,sy,28,0,Math.PI*2); ctx.fillStyle=grd; ctx.fill();
+      ctx.beginPath(); ctx.arc(sx,sy,2.5,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,220,140,${b})`; ctx.fill();
+      requestAnimationFrame(draw);
+    })();
+  }
+
+  /* ── Diagnostic terminal lines via GSAP timeline ── */
+  function runDiagnostics(){
+    /* Explicitly set starting state for diag lines only */
+    const diagLines = $$('#diag-terminal .sl');
+    gsap.set(diagLines, { opacity:0, x:-6 });
+
+    const tl = gsap.timeline({ delay:0.3 });
+
+    /* Step 1 — fade in the terminal box */
+    tl.to(terminal, { opacity:1, duration:0.6, ease:'power2.out' });
+
+    /* Step 2 — lines appear one by one, ~0.6s apart */
+    diagLines.forEach((line, i) => {
+      tl.to(line, { opacity:1, x:0, duration:0.4, ease:'power2.out' }, `+=${i === 0 ? 0.1 : 0.58}`);
+    });
+
+    /* Step 3 — gently dim the section after the last line settles */
+    tl.to(section, { opacity:0.5, duration:3, ease:'power1.inOut' }, '+=1.8');
+  }
+
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top 78%',
+    once: true,
+    onEnter: () => {
+      if(triggered) return;
+      triggered = true;
+      startLoneStar();
+      runDiagnostics();
+    },
+  });
+}
+</script>
+</body>
+</html>
